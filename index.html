@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>ULTIMATE CULTURE | jQuery</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: Arial; margin: 40px; background: #f5f0e6; }
+        .coffee-item { background: white; padding: 20px; margin: 10px; border-radius: 10px; }
+        .highlight { background: #f5e6ca; transform: scale(1.05); transition: 0.3s; }
+        .sale { border: 3px solid #ff6b6b; }
+        .hidden { display: none; }
+        .carousel { width: 300px; height: 200px; overflow: hidden; position: relative; margin: 20px 0; }
+        .carousel img { width: 100%; position: absolute; }
+        button { padding: 10px 15px; margin: 5px; background: #8b7355; color: white; border: none; }
+        input, select { padding: 8px; margin: 5px; }
+        .filter-btn { background: #d4a574; }
+    </style>
+</head>
+<body>
+    <h2>ULTIMATE CULTURE - jQuery демо</h2>
+    
+    <div class="controls">
+        <button id="hideBtn">Скрыть дорогие</button>
+        <button id="showBtn">Показать все</button>
+        <button id="fadeBtn">Анимация</button>
+        <button id="cssBtn">CSS эффекты</button>
+        <button class="filter-btn" data-type="all">Все</button>
+        <button class="filter-btn" data-type="arabica">Арабика</button>
+        <button class="filter-btn" data-type="robusta">Робуста</button>
+    </div>
+    
+    <div class="carousel">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQD6bRFdrdvzK-oTRZqzXPk6ZNMPiVcRn2B1Q&s" alt="Кофе 1">
+        <img src="https://www.coffeeproject.ru/blog/wp-content/uploads/2018/08/main1-17-800x450.jpg" alt="Кофе 2">
+        <img src="https://coffee-static.storage.yandexcloud.net/files/shares/data/blog/horoshaya-upakovka-dlya-kofe/1.jpg" alt="Кофе 3">
+    </div>
+    <button id="prevBtn">←</button>
+    <button id="nextBtn">→</button>
+    
+    <div id="coffeeList">
+        <div class="coffee-item arabica" data-price="1499">
+            <h3>☕ Арабика Эфиопия</h3>
+            <p>Фруктовый вкус</p>
+            <p class="price">1499₽</p>
+        </div>
+        <div class="coffee-item robusta sale" data-price="899">
+            <h3>☕ Робуста Вьетнам</h3>
+            <p>Крепкий вкус</p>
+            <p class="price">899₽</p>
+        </div>
+        <div class="coffee-item arabica" data-price="1299">
+            <h3>☕ Колумбия Супремо</h3>
+            <p>Карамельные ноты</p>
+            <p class="price">1299₽</p>
+        </div>
+        <div class="coffee-item" data-price="1999">
+            <h3>☕ Бразилия Сантос</h3>
+            <p>Ореховый вкус</p>
+            <p class="price">1999₽</p>
+        </div>
+    </div>
+    
+    <form id="orderForm" style="margin-top: 30px; background: #fff; padding: 20px;">
+        <h3>📝 Заказать кофе:</h3>
+        <input type="text" id="name" placeholder="Ваше имя">
+        <input type="email" id="email" placeholder="Email">
+        <select id="coffeeSelect">
+            <option value="">Выберите кофе</option>
+            <option value="arabica">Арабика</option>
+            <option value="robusta">Робуста</option>
+            <option value="colombia">Колумбия</option>
+        </select>
+        <input type="number" id="quantity" placeholder="Количество" value="1">
+        <button type="submit">Заказать</button>
+    </form>
+    
+    <div id="message" style="margin-top: 20px; padding: 15px; display: none;"></div>
+
+    <script>
+        $(document).ready(function() {
+            // 1. СЕЛЕКТОРЫ
+            // Базовые селекторы
+            $('.coffee-item').click(function() {
+                $(this).toggleClass('highlight');
+            });
+            
+            // Иерархические селекторы
+            $('#coffeeList h3').css('color', '#5d4c3c');
+            
+            // Селекторы форм
+            $('input[type="text"]').addClass('text-input');
+            $('select').css('background', '#f9f5f0');
+            
+            // 2. ФИЛЬТРЫ
+            // Фильтры контента
+            $('#hideBtn').click(function() {
+                $('.coffee-item').filter(function() {
+                    return parseInt($(this).data('price')) > 1000;
+                }).slideUp();
+            });
+            
+            $('#showBtn').click(function() {
+                $('.coffee-item').slideDown();
+            });
+            
+            // Фильтры форм
+            $('input').focus(function() {
+                $(this).css('border-color', '#d4a574');
+            }).blur(function() {
+                $(this).css('border-color', '#ccc');
+            });
+            
+            // Фильтры атрибутов
+            $('.sale').prepend('<span style="color:red;">SALE! </span>');
+            
+            // 3. ФИЛЬТРАЦИЯ ПО ТИПУ
+            $('.filter-btn').click(function() {
+                var type = $(this).data('type');
+                if (type === 'all') {
+                    $('.coffee-item').show();
+                } else {
+                    $('.coffee-item').hide();
+                    $('.' + type).show();
+                }
+            });
+            
+            // 4. CSS МЕТОДЫ
+            $('#cssBtn').click(function() {
+                $('.coffee-item').first().css({
+                    'background': 'linear-gradient(45deg, #f5e6ca, #d4a574)',
+                    'color': '#5d4c3c',
+                    'padding': '25px'
+                });
+            });
+            
+            // 5. HTML МЕТОДЫ
+            $('.price').each(function() {
+                var price = $(this).text();
+                $(this).html('<strong>' + price + '</strong>');
+            });
+            
+            // 6. СОБЫТИЯ
+            // Обработка событий
+            $('#orderForm').submit(function(e) {
+                e.preventDefault();
+                var name = $('#name').val();
+                var coffee = $('#coffeeSelect').val();
+                
+                if (!name || !coffee) {
+                    $('#message').text('Заполните все поля!').css('background', '#ffcccc').slideDown();
+                } else {
+                    $('#message').html('✅ Заказ <b>' + coffee + '</b> оформлен для <b>' + name + '</b>!')
+                        .css('background', '#ccffcc').slideDown();
+                    
+                    // Анимация
+                    $(this).slideUp('slow', function() {
+                        $(this).slideDown('slow');
+                    });
+                }
+                
+                setTimeout(function() {
+                    $('#message').slideUp();
+                }, 3000);
+            });
+            
+            // 7. ВИЗУАЛЬНЫЕ ЭФФЕКТЫ
+            $('#fadeBtn').click(function() {
+                $('.coffee-item').fadeTo(500, 0.5).fadeTo(500, 1);
+            });
+            
+            // Двойной клик
+            $('.coffee-item').dblclick(function() {
+                $(this).animate({
+                    opacity: 0.25,
+                    left: "+=50",
+                    height: "toggle"
+                }, 1000, function() {
+                    $(this).animate({
+                        opacity: 1,
+                        left: "-=50",
+                        height: "toggle"
+                    }, 1000);
+                });
+            });
+            
+            // 8. КАРУСЕЛЬ
+            var currentSlide = 0;
+            var slides = $('.carousel img');
+            var totalSlides = slides.length;
+            
+            slides.hide();
+            slides.eq(currentSlide).show();
+            
+            $('#nextBtn').click(function() {
+                slides.eq(currentSlide).fadeOut();
+                currentSlide = (currentSlide + 1) % totalSlides;
+                slides.eq(currentSlide).fadeIn();
+            });
+            
+            $('#prevBtn').click(function() {
+                slides.eq(currentSlide).fadeOut();
+                currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+                slides.eq(currentSlide).fadeIn();
+            });
+            
+            // Автопереключение карусели
+            setInterval(function() {
+                $('#nextBtn').click();
+            }, 3000);
+            
+            // 9. ДОПОЛНИТЕЛЬНЫЕ ФИЛЬТРЫ
+            // :even, :odd, :first, :last
+            $('.coffee-item:even').css('border-left', '5px solid #8b7355');
+            $('.coffee-item:odd').css('border-left', '5px solid #d4a574');
+            $('.coffee-item:first').prepend('<span style="float:right;">🔥 ХИТ</span>');
+            $('.coffee-item:last').append('<br><small>Новинка!</small>');
+            
+            // 10. РАБОТА С АТРИБУТАМИ
+            $('.coffee-item').hover(
+                function() { // mouseenter
+                    $(this).attr('title', 'Цена: ' + $(this).data('price') + '₽');
+                },
+                function() { // mouseleave
+                    $(this).removeAttr('title');
+                }
+            );
+            
+            // 11. ЦЕПОЧКИ МЕТОДОВ
+            $('#email')
+                .css('width', '200px')
+                .attr('placeholder', 'Введите email...')
+                .val('')
+                .focus();
+        });
+    </script>
+</body>
+</html>
